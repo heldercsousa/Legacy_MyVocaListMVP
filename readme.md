@@ -1,221 +1,69 @@
-# MyVocaList
+# MyVocaList (legacy)
 
-[![.NET MAUI](https://img.shields.io/badge/.NET%20MAUI-8.0-purple.svg)](https://dotnet.microsoft.com/apps/maui)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS-blue.svg)](https://dotnet.microsoft.com/apps/maui)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+> **Archived.** This is the first version of MyVocaList, a karaoke event management app, built from June to December 2025 with .NET MAUI 8.
+> Development continues in a new repository: **[heldercsousa/MyVocaList](https://github.com/heldercsousa/MyVocaList)** (.NET MAUI 10).
 
-A professional .NET MAUI 8.0 application for managing participant queues in karaoke rounds with advanced features for both traditional karaoke and live band performances (bandokê).
+I keep this repository public because of what it taught me. I came from years of web development, and I brought web habits into mobile. This is what went wrong, and what I do differently now.
 
-## Overview
+## What I tried to build
 
-MyVocaList enables efficient queue management for karaoke events, allowing administrators to register participant attendance/absence as singers reach position 1 in the queue. The application supports round-based progression, queue reactivation, state rollback, and flexible participant positioning.
+I wanted one set of custom UI components for Android, iOS and Windows, all compliant with Material Design 3 (MD3): headers, navigation bars, a search bar, text fields, a floating action button, loading overlays and an animation system.
 
-### Key Features
+I built 12 XAML components, plus the behaviors and animations behind them. They grew to more than half of the UI project: about 9,900 of 18,300 lines. That is a lot of code for problems that mature libraries had already solved.
 
-- **Dual Queue Modes**: Traditional mechanical karaoke and bandokê (live artist/band performances)
-- **Smart Queue Management**: Round progression, position control, and participant tracking
-- **Autonomous Registration**: Singers can self-register with administrator notifications
-- **Estimated Completion Times**: Real-time queue duration calculations
-- **Advanced Search**: Multilingual, accent-insensitive participant lookup
-- **Performance Optimization**: Hardware-adaptive animations and anti-crash systems
+## What went wrong
 
-## Internationalization
+**1. I worked against the UI thread.**
+Each platform gives the app one main thread for the UI. My code started animation and loading work from background threads with `Task.Run`, then sent each visual change back to the main thread. By the end, the UI project had 20 `Task.Run` calls and 79 calls that dispatch to the main thread, all competing with the rendering they were supposed to help.
 
-Strategic multilingual support for **6 core languages**:
-- **English (en)** - International standard
-- **Portuguese (pt)** - Primary market (Brazil)
-- **Spanish (es)** - Latin America expansion
-- **French (fr)** - European market
-- **Japanese (ja)** - Major karaoke market
-- **Korean (ko)** - K-pop cultural impact
+In some places I also blocked the main thread. This comes from [`RobustAnimationManager.cs`](View/Animations/RobustAnimationManager.cs):
 
-*The project strategically focuses on these 6 languages to maintain development efficiency while covering the most important karaoke markets globally.*
-
-## Architecture
-
-### Technology Stack
-- **.NET MAUI 8.0**: Cross-platform framework
-- **SQLite + Entity Framework**: Local database with migration support
-- **Dependency Injection**: ServiceProvider pattern with SCOPED/SINGLETON lifecycle management
-- **Component-Based UI**: Reusable XAML components with unified styling
-- **MVVM Pattern**: Clean separation of concerns
-
-### Project Structure
-```
-MyVocaList/
-├── MyVocaList.Domain/          # Domain entities and contracts
-├── MyVocaList.Infra/           # Data access and utilities
-├── MyVocaList.Services/        # Business logic services
-└── MyVocaList.View/           # UI layer (MAUI)
-    ├── Components/           # Reusable UI components
-    ├── Pages/               # Application pages
-    ├── Styles/              # XAML styling resources
-    ├── Animations/          # Animation system
-    └── Platforms/           # Platform-specific code
-```
-
-### Core Components
-
-**Navigation System**
-- `HeaderComponent`: Intelligent back navigation with context awareness
-- `InactiveQueueBottomNav`: Bottom navigation for queue-inactive states
-- `CrudNavBarComponent`: Dynamic CRUD operations navigation
-
-**Data Management**
-- `PessoaService`: Participant management with search capabilities
-- `EstabelecimentoService`: Venue registration and management
-- `QueueService`: Queue state and participant flow control
-- `DatabaseService`: Migration and connection management
-
-**UI Framework**
-- `CardWrapperComponent`: Consistent card-based layouts
-- `AnimationManager`: Hardware-adaptive animation system
-- `TextNormalizer`: Multilingual text processing utility
-
-## Development Team
-
-**Collaborative AI-Human Development Process:**
-
-### Helder (Project Architect & Technical Auditor)
-- **Role**: Software Architect, Technical Leader, Quality Auditor
-- **Responsibilities**: 
-  - Defines technical approaches and architectural decisions
-  - Guides development through strategic technical leadership
-  - Conducts code reviews and performance optimization audits
-  - Manages technical debt and critical issue prioritization
-
-### Claude AI (Code Implementation Specialist)  
-- **Role**: Code Developer and Implementation Expert
-- **Responsibilities**:
-  - Implements features according to architectural guidelines
-  - Develops bug fixes and technical solutions
-  - Ensures code quality and maintainability
-  - Provides systematic debugging and troubleshooting
-
-## Getting Started
-
-### Prerequisites
-- .NET 8.0 SDK or later
-- Visual Studio 2022 17.8+ or Visual Studio Code with C# Dev Kit
-- Platform-specific workloads:
-  - Android: Android SDK 33+
-  - iOS: Xcode 15+ (macOS only)
-  - Windows: Windows 11 SDK
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/your-username/myvocalist.git
-cd myvocalist
-```
-
-2. **Restore dependencies**
-```bash
-dotnet restore
-```
-
-3. **Build the solution**
-```bash
-dotnet build
-```
-
-4. **Run the application**
-```bash
-# Android
-dotnet build -t:Run -f net8.0-android
-
-# iOS (macOS only)
-dotnet build -t:Run -f net8.0-ios
-
-# Windows
-dotnet build -t:Run -f net8.0-windows10.0.19041.0
-```
-
-### Configuration
-
-The application uses SQLite for local data storage with automatic database initialization and migration support. No additional configuration is required for basic functionality.
-
-## Features
-
-### Queue Management
-- **Single Active Queue**: Manage one queue at a time with full participant control
-- **Round Progression**: Automatic round incrementation when all participants complete
-- **Flexible Completion**: End rounds even with pending participants
-- **Queue Reactivation**: Restore accidentally closed queues
-- **State Rollback**: Revert to previous queue states for error correction
-- **Position Control**: Move participants to any queue position
-
-### Participant Experience
-- **Autonomous Registration**: Self-service queue entry with notifications
-- **Intelligent Search**: Accent-insensitive, multilingual participant lookup
-- **Duplicate Detection**: Smart homonym handling via birthday/email differentiation
-- **Real-time Updates**: Live queue status and estimated completion times
-
-### Bandokê Mode
-- **Song Catalogs**: Artist/band repertoire management
-- **Lyrics Integration**: Local storage or third-party API integration (Genius.com)
-- **Dynamic Song Registration**: Add songs during performances
-- **Performance Tracking**: Song-participant association logging
-
-### Performance Features
-- **Hardware Detection**: Automatic performance optimization based on device capabilities
-- **Anti-Crash System**: Robust pthread_mutex crash prevention
-- **Memory Management**: Proactive resource cleanup and garbage collection
-- **Animation Scaling**: Adaptive visual effects based on hardware performance
-
-## Advanced Configuration
-
-### Animation System
-Control animation behavior via hardware detection:
 ```csharp
-// Automatic hardware-based optimization
-HardwareDetector.SupportsAnimations // Returns capability assessment
+await MainThread.InvokeOnMainThreadAsync(() =>
+{
+    // ...
+    Task.Delay(50).Wait(); // freezes the UI thread for 50 ms
+});
 ```
 
-### Database Management
-```csharp
-// Manual database operations
-await DatabaseService.InitializeDatabaseAsync();
-await DatabaseService.MigrateAsync();
-```
+At 60 frames per second, a frame has about 16 ms. This line alone costs about three frames.
 
-### Multilingual Text Processing
-```csharp
-// Accent-insensitive search
-var normalizedText = TextNormalizer.NormalizeName(inputText);
-```
+**2. I treated symptoms instead of the cause.**
+The app crashed on Android with `pthread_mutex_lock called on a destroyed mutex` while animations were running. I added a lifecycle manager, a global animation coordinator, forced garbage collection and thread pool limits. What finally worked was [turning the navigation bar animations off](View/Behaviors/NavBarBehavior.cs). The "anti-crash system" was a sign that the design was wrong.
 
-## Technical Achievements
+**3. I built components before checking what already existed.**
+Custom controls took most of my time, were hard to keep compliant with MD3, and delayed the features users would actually need.
 
-- **Strategic Multilingual Support**: Optimized localization for 6 core languages focusing on major karaoke markets
-- **Performance Optimization**: Hardware-adaptive animations with automatic scaling
-- **Crash Prevention**: Robust pthread_mutex anti-crash system for Android
-- **Component Architecture**: Reusable UI components reducing code duplication by 91%
-- **Database Optimization**: Intelligent indexing and migration system
-- **Search Innovation**: Multilingual normalization with 300ms debounce optimization
+## What I learned
 
-## Contributing
+- **UI elements belong to the main thread.** Keep UI work there, and keep it short.
+- **Background threads are for work that isn't UI:** database, network and heavy computing. Come back to the main thread once, with the result ready.
+- **Never block the main thread.** No `.Wait()`, no `.Result`, no forced garbage collection during rendering.
+- **Let the platform and the framework render and animate.** Don't build a second scheduler on top of them.
+- **Choose a proven component library first.** Write a custom control only when there is a real gap.
+- **When a workaround needs its own workaround, question the design.**
 
-This project follows a collaborative AI-human development model. Contributions should:
+## What I did next
 
-1. Maintain the established architectural patterns
-2. Include comprehensive logging for debugging
-3. Follow the component-based UI structure
-4. Preserve multilingual support capabilities
-5. Include appropriate unit tests for new features
+On December 25, 2025, I stopped and started a new solution. The UI was rebuilt from zero, and I brought over the domain model.
 
-## License
+For the new UI, I looked for a free library that followed MD3 and respected the platform's UI thread. I started with [UraniumUI](https://github.com/enisn/UraniumUI), later moved to DevExpress, and now use Syncfusion. The library changed, but the rule stayed the same: use proven components first.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## What is in this repository
 
-## Acknowledgments
+| Folder | Content |
+|---|---|
+| `Domain` | Entities: people, venues, events, participation |
+| `Infra` | EF Core with SQLite, repositories, migrations |
+| `Services` | Business services, localization, logging |
+| `View` | .NET MAUI 8 app: pages, custom components, behaviors, animations |
+| `Tests` | xUnit tests, mainly for MD3 colors |
+| `Docs` | Guides and changelog from that period |
 
-- Built with [.NET MAUI](https://dotnet.microsoft.com/apps/maui)
-- UI/UX design following Mobile 2025 guidelines
-- Multilingual support powered by .NET localization framework
-- Performance optimization inspired by modern mobile development best practices
+Some code comments and names are in Portuguese. The new repository is entirely in English.
 
----
+I was the architect and reviewer, and much of the code was written with AI assistance (Claude). The decisions described here, including the wrong ones, were mine.
 
-**Note**: This project demonstrates advanced .NET MAUI development techniques including component architecture, performance optimization, strategic multilingual support, and collaborative AI-human development workflows.
+## Status
+
+Not maintained, and not recommended as a base for new work. For current code, see [MyVocaList](https://github.com/heldercsousa/MyVocaList).
